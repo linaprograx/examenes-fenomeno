@@ -1,377 +1,336 @@
-import React, { useState } from 'react';
-import { 
-  CheckCircle2, 
-  XCircle, 
-  ArrowRight, 
-  ArrowLeft, 
-  Award, 
-  Trophy,
-  RotateCcw,
-  Zap,
-  Info,
-  Circle
-} from 'lucide-react';
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fenómeno - Certificación de Sala</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- React & ReactDOM -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <!-- Babel para procesar JSX en el navegador -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap');
+        body { 
+            font-family: 'Inter', sans-serif; 
+            margin: 0;
+            padding: 0;
+            background-color: #f8fafc;
+        }
+        .italic-black { font-style: italic; font-weight: 900; }
+        /* Animaciones suaves */
+        .fade-in { animation: fadeIn 0.5s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
 
-const App = () => {
-  const [currentBlock, setCurrentBlock] = useState(0);
-  const [currentQuestionIdx, setCurrentQuestionIdx] = useState(0);
-  const [answers, setAnswers] = useState({});
-  const [showResults, setShowResults] = useState(false);
-  const [isStarted, setIsStarted] = useState(false);
+    <script type="text/babel">
+        const { useState, useMemo } = React;
 
-  const BLOCKS = [
-    {
-      id: 'cocteleria',
-      title: 'I. Coctelería: El Lenguaje',
-      questions: [
-        { id: 'c1', type: 'single', text: '¿Qué combinación de licores acompaña al Mezcal 400 Conejos en el cóctel 01. ORIGEN?', options: ['Italicus y Chartreuse verde', 'Cointreau y Gardeum Floral', 'Lillet Blanc y Palo Cortado', 'St. Germain y Chartreuse amarillo'], correct: 0 },
-        { id: 'c2', type: 'single', text: 'El cóctel 02. RUPTURA utiliza un sirope muy específico. ¿Cuál es?', options: ['Sirope de Ágave', 'Sirope de Maíz', 'Sirope de Rosas', 'Melaza de caña'], correct: 1 },
-        { id: 'c3', type: 'single', text: '¿Qué ingrediente del cóctel 03. ANTES DE TODO aporta la espuma superior?', options: ['Espuma de Piña', 'Clara de huevo', 'Fee Foam neutro', 'Aquafaba de garbanzo'], correct: 0 },
-        { id: 'c4', type: 'single', text: 'El cóctel 09. SINGULARIDAD destaca por un ingrediente audaz. ¿Cuál es?', options: ['Sirope de Trufa negra', 'Miel de Ajo', 'Infusión de Boletus', 'Aceite de sésamo tostado'], correct: 1 },
-        { id: 'c5', type: 'single', text: '¿Qué componente lácteo corona el cóctel 13. ALMA?', options: ['Crema de leche infusionada', 'Espuma de mascarpone', 'Crema de Queso de Cabra', 'Nata montada al cacao'], correct: 2 },
-        { id: 'c6', type: 'single', text: 'En el cóctel 12. ÉTER, ¿qué mixer principal se utiliza?', options: ['Agua de Pepino', 'Agua de Tomate Especiada', 'Agua de Coco', 'Agua de Apio'], correct: 1 },
-        { id: 'c7', type: 'single', text: '¿Cuál es el destilado base del cóctel 14. AURA?', options: ['Santa Teresa 1796', 'Bacardi Carta Blanca', 'Zacapa 23', 'Zacapa XO'], correct: 2 },
-        { id: 'c8', type: 'single', text: 'El cóctel 07. PULSO se termina con:', options: ['Soda de Oliva', 'Cava', 'Ginger Beer', 'Tónica Premium'], correct: 1 },
-        { id: 'c9', type: 'single', text: 'Ingrediente botánico del cóctel 08. CALMA con 1800 Silver:', options: ['Mix de Hierbas y Almendra', 'Zumo de Manzana Potenciada', 'Cordial de Tamarindo', 'Agua de Pepino'], correct: 0 },
-        { id: 'c10', type: 'text', text: 'ESCENARIO: Explica el concepto de "SINGULARIDAD" a un cliente curioso.', placeholder: 'Tu speech profesional...' }
-      ]
-    },
-    {
-      id: 'cocina',
-      title: 'II. Gastronomía: Sabor',
-      questions: [
-        { id: 'f1', type: 'single', text: '¿Qué tipo de pasta se utiliza para nuestros Mc & Cheese Trufados?', options: ['Macarrones clásicos', 'Pasta Riccioli', 'Penne Rigate', 'Fusilli Bucati'], correct: 1 },
-        { id: 'f2', type: 'single', text: '¿Salsa secreta que acompaña a la Hamburguesa Fenómeno?', options: ['Salsa Barbacoa', 'Salsa Bearnesa trufada', 'Mayonesa de Kimchi', 'Salsa Tártara'], correct: 1 },
-        { id: 'f3', type: 'single', text: '¿Componentes del relleno de las "Croquetas Mar y Tierra"?', options: ['Jamón ibérico y setas', 'Gamba roja, mozzarella y panceta ibérica', 'Pulpo y ali-oli', 'Buey de mar y bacon'], correct: 1 },
-        { id: 'f4', type: 'single', text: 'Tostada de Atún Rojo: ¿Qué tipo de ponzu la acompaña?', options: ['Ponzu de Yuzu', 'Ponzu picante', 'Ponzu cítrico tradicional', 'Ponzu de Trufa'], correct: 1 },
-        { id: 'f5', type: 'single', text: 'Bikini de Pastrami: ¿Qué ingredientes lo definen?', options: ['Pastrami ahumado, quesos fundidos y mostaza americana', 'Pastrami de cerdo y salsa Fenómeno', 'Pastrami de ternera y trufa', 'Pastrami asado y miel'], correct: 0 },
-        { id: 'f6', type: 'single', text: 'Salsa que acompaña a los "Pimientos de Padrón Botaneros":', options: ['Salsa Brava', 'Salsa Chipotle', 'Salsa Tártara', 'Salsa Miel'], correct: 1 },
-        { id: 'f7', type: 'single', text: 'El Steak Tartar se sirve con técnica de huevo:', options: ['Huevo frito', 'Ralladura de yema curada', 'Yema líquida', 'Huevo poché'], correct: 1 },
-        { id: 'f8', type: 'single', text: 'La Tarta de queso "Pantera Rosa" lleva polvo de:', options: ['Fresa liofilizada', 'Frambuesa liofilizada', 'Remolacha', 'Pétalos de rosa'], correct: 1 },
-        { id: 'f9', type: 'single', text: 'Base del postre "Sweet Espresso Martini":', options: ['Mousse de café', 'Creme brulée de café', 'Tiramisú', 'Bizcocho bañado'], correct: 1 },
-        { id: 'f10', type: 'text', text: 'ESCENARIO: Recomienda el postre ideal para alguien que no busca algo empalagoso.', placeholder: 'Sugerencia y justificación...' }
-      ]
-    }
-  ];
+        // --- Iconos SVG Integrados para evitar errores de librerías externas ---
+        const IconCheck = () => (
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+        );
+        const IconX = () => (
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        );
+        const IconArrowRight = () => (
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        );
+        const IconArrowLeft = () => (
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        );
+        const IconTrophy = () => (
+            <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22M18 2H6v7a6 6 0 0 0 12 0V2z"/></svg>
+        );
 
-  const currentQuestion = BLOCKS[currentBlock].questions[currentQuestionIdx];
-  const globalIndex = currentBlock * 10 + currentQuestionIdx + 1;
+        const App = () => {
+            const [isStarted, setIsStarted] = useState(false);
+            const [currentBlock, setCurrentBlock] = useState(0);
+            const [currentQuestionIdx, setCurrentQuestionIdx] = useState(0);
+            const [answers, setAnswers] = useState({});
+            const [showResults, setShowResults] = useState(false);
 
-  // --- Lógica de Manejo de Respuestas ---
-  const handleAnswerChange = (val) => {
-    setAnswers({ ...answers, [currentQuestion.id]: val });
-  };
+            const BLOCKS = [
+                {
+                    id: 'cocteleria',
+                    title: 'I. Coctelería: El Lenguaje',
+                    questions: [
+                        { id: 'c1', type: 'single', text: '¿Qué combinación de licores acompaña al Mezcal 400 Conejos en el cóctel 01. ORIGEN?', options: ['Italicus y Chartreuse verde', 'Cointreau y Gardeum Floral', 'Lillet Blanc y Palo Cortado', 'St. Germain y Chartreuse amarillo'], correct: 0 },
+                        { id: 'c2', type: 'single', text: 'El cóctel 02. RUPTURA utiliza un sirope muy específico. ¿Cuál es?', options: ['Sirope de Ágave', 'Sirope de Maíz', 'Sirope de Rosas', 'Melaza de caña'], correct: 1 },
+                        { id: 'c3', type: 'single', text: '¿Qué ingrediente del cóctel 03. ANTES DE TODO aporta la espuma superior?', options: ['Espuma de Piña', 'Clara de huevo', 'Fee Foam neutro', 'Aquafaba de garbanzo'], correct: 0 },
+                        { id: 'c4', type: 'single', text: 'El cóctel 09. SINGULARIDAD destaca por un ingrediente audaz. ¿Cuál es?', options: ['Sirope de Trufa negra', 'Miel de Ajo', 'Infusión de Boletus', 'Aceite de sésamo tostado'], correct: 1 },
+                        { id: 'c5', type: 'single', text: '¿Qué componente lácteo corona el cóctel 13. ALMA?', options: ['Crema de leche infusionada', 'Espuma de mascarpone', 'Crema de Queso de Cabra', 'Nata montada al cacao'], correct: 2 },
+                        { id: 'c6', type: 'single', text: 'En el cóctel 12. ÉTER, ¿qué mixer principal se utiliza?', options: ['Agua de Pepino', 'Agua de Tomate Especiada', 'Agua de Coco', 'Agua de Apio'], correct: 1 },
+                        { id: 'c7', type: 'single', text: '¿Cuál es el destilado base del cóctel 14. AURA?', options: ['Santa Teresa 1796', 'Bacardi Carta Blanca', 'Zacapa 23', 'Zacapa XO'], correct: 2 },
+                        { id: 'c8', type: 'single', text: 'El cóctel 07. PULSO se termina con:', options: ['Soda de Oliva', 'Cava', 'Ginger Beer', 'Tónica Premium'], correct: 1 },
+                        { id: 'c9', type: 'single', text: 'Ingrediente botánico del cóctel 08. CALMA con 1800 Silver:', options: ['Mix de Hierbas y Almendra', 'Zumo de Manzana Potenciada', 'Cordial de Tamarindo', 'Agua de Pepino'], correct: 0 },
+                        { id: 'c10', type: 'text', text: 'ESCENARIO: Explica el concepto de "SINGULARIDAD" a un cliente curioso.', placeholder: 'Tu speech profesional...' }
+                    ]
+                },
+                {
+                    id: 'cocina',
+                    title: 'II. Gastronomía: Sabor',
+                    questions: [
+                        { id: 'f1', type: 'single', text: '¿Qué tipo de pasta se utiliza para nuestros Mc & Cheese Trufados?', options: ['Macarrones clásicos', 'Pasta Riccioli', 'Penne Rigate', 'Fusilli Bucati'], correct: 1 },
+                        { id: 'f2', type: 'single', text: '¿Salsa secreta que acompaña a la Hamburguesa Fenómeno?', options: ['Salsa Barbacoa', 'Salsa Bearnesa trufada', 'Mayonesa de Kimchi', 'Salsa Tártara'], correct: 1 },
+                        { id: 'f3', type: 'single', text: '¿Componentes del relleno de las "Croquetas Mar y Tierra"?', options: ['Jamón ibérico y setas', 'Gamba roja, mozzarella y panceta ibérica', 'Pulpo y ali-oli', 'Buey de mar y bacon'], correct: 1 },
+                        { id: 'f4', type: 'single', text: 'Tostada de Atún Rojo: ¿Qué tipo de ponzu la acompaña?', options: ['Ponzu de Yuzu', 'Ponzu picante', 'Ponzu cítrico tradicional', 'Ponzu de Trufa'], correct: 1 },
+                        { id: 'f5', type: 'single', text: 'Bikini de Pastrami: ¿Qué ingredientes lo definen?', options: ['Pastrami ahumado, quesos fundidos y mostaza americana', 'Pastrami de cerdo y salsa Fenómeno', 'Pastrami de ternera y trufa', 'Pastrami asado y miel'], correct: 0 },
+                        { id: 'f6', type: 'single', text: 'Salsa que acompaña a los "Pimientos de Padrón Botaneros":', options: ['Salsa Brava', 'Salsa Chipotle', 'Salsa Tártara', 'Salsa Miel'], correct: 1 },
+                        { id: 'f7', type: 'single', text: 'El Steak Tartar se sirve con técnica de huevo:', options: ['Huevo frito', 'Ralladura de yema curada', 'Yema líquida', 'Huevo poché'], correct: 1 },
+                        { id: 'f8', type: 'single', text: 'La Tarta de queso "Pantera Rosa" lleva polvo de:', options: ['Fresa liofilizada', 'Frambuesa liofilizada', 'Remolacha', 'Pétalos de rosa'], correct: 1 },
+                        { id: 'f9', type: 'single', text: 'Base del postre "Sweet Espresso Martini":', options: ['Mousse de café', 'Creme brulée de café', 'Tiramisú', 'Bizcocho bañado'], correct: 1 },
+                        { id: 'f10', type: 'text', text: 'ESCENARIO: Recomienda el postre ideal para alguien que no busca algo empalagoso.', placeholder: 'Sugerencia y justificación...' }
+                    ]
+                }
+            ];
 
-  const handleNext = () => {
-    if (currentQuestionIdx < 9) setCurrentQuestionIdx(currentQuestionIdx + 1);
-    else if (currentBlock < 1) { setCurrentBlock(currentBlock + 1); setCurrentQuestionIdx(0); }
-    else setShowResults(true);
-  };
+            const currentBlockData = BLOCKS[currentBlock];
+            const currentQuestion = currentBlockData.questions[currentQuestionIdx];
+            const globalIndex = currentBlock * 10 + currentQuestionIdx + 1;
 
-  const handlePrev = () => {
-    if (currentQuestionIdx > 0) setCurrentQuestionIdx(currentQuestionIdx - 1);
-    else if (currentBlock > 0) { setCurrentBlock(currentBlock - 1); setCurrentQuestionIdx(9); }
-  };
+            const handleAnswerChange = (val) => {
+                setAnswers(prev => ({ ...prev, [currentQuestion.id]: val }));
+            };
 
-  // --- Lógica de Resultados ---
-  const calculateResults = () => {
-    let score = 0;
-    const summaryList = [];
-    BLOCKS.forEach(block => {
-      block.questions.forEach(q => {
-        const userAnswer = answers[q.id];
-        const isCorrect = q.type === 'single' ? userAnswer === q.correct : true;
-        if (q.type === 'single' && isCorrect) score += 10;
-        summaryList.push({ ...q, userAnswer, isCorrect, blockTitle: block.title });
-      });
-    });
-    return { score, summaryList };
-  };
+            const handleNext = () => {
+                if (currentQuestionIdx < 9) {
+                    setCurrentQuestionIdx(currentQuestionIdx + 1);
+                } else if (currentBlock < 1) {
+                    setCurrentBlock(currentBlock + 1);
+                    setCurrentQuestionIdx(0);
+                } else {
+                    setShowResults(true);
+                }
+            };
 
-  const { score, summaryList } = showResults ? calculateResults() : { score: 0, summaryList: [] };
-  const totalSingleQuestions = BLOCKS.flatMap(b => b.questions).filter(q => q.type === 'single').length;
-  const maxScore = totalSingleQuestions * 10;
+            const handlePrev = () => {
+                if (currentQuestionIdx > 0) {
+                    setCurrentQuestionIdx(currentQuestionIdx - 1);
+                } else if (currentBlock > 0) {
+                    setCurrentBlock(currentBlock - 1);
+                    setCurrentQuestionIdx(9);
+                }
+            };
 
-  if (!isStarted) {
-    return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center p-6 relative overflow-hidden font-sans">
-        {/* Decorative Circles inspired by the manual */}
-        <div className="absolute top-[-5%] left-[-5%] w-96 h-96 bg-blue-600 rounded-full blur-[80px] opacity-10"></div>
-        <div className="absolute bottom-[-10%] right-[-10%] w-[40rem] h-[40rem] bg-yellow-400 rounded-full blur-[100px] opacity-10"></div>
-        
-        <div className="max-w-2xl w-full text-center relative z-10 space-y-12">
-          <div className="space-y-6">
-            <div className="flex justify-center items-center -space-x-8 mb-4">
-              <div className="w-32 h-32 bg-blue-600 rounded-full shadow-2xl border-4 border-white"></div>
-              <div className="w-32 h-32 bg-yellow-400 rounded-full shadow-2xl border-4 border-white opacity-90"></div>
-            </div>
-            <h1 className="text-9xl font-black text-yellow-500 uppercase tracking-tighter leading-none italic drop-shadow-sm">
-              RECETARIO
-            </h1>
-            <div className="flex flex-col items-center">
-                <div className="h-1 w-24 bg-blue-600 mb-4"></div>
-                <p className="text-slate-400 font-black tracking-[0.5em] uppercase text-xs">Examen de Especialización Sala</p>
-            </div>
-          </div>
+            const resultsData = useMemo(() => {
+                if (!showResults) return { score: 0, summaryList: [] };
+                let score = 0;
+                const list = [];
+                BLOCKS.forEach(block => {
+                    block.questions.forEach(q => {
+                        const userAnswer = answers[q.id];
+                        const isCorrect = q.type === 'single' ? userAnswer === q.correct : true;
+                        if (q.type === 'single' && isCorrect) score += 10;
+                        list.push({ ...q, userAnswer, isCorrect, blockTitle: block.title });
+                    });
+                });
+                return { score, summaryList: list };
+            }, [showResults, answers]);
 
-          <div className="bg-white p-12 rounded-[3rem] shadow-2xl border border-slate-100 space-y-10">
-            <div className="grid grid-cols-3 gap-4 items-center">
-               <div className="text-center">
-                 <p className="text-4xl font-black text-blue-600">20</p>
-                 <p className="text-[10px] uppercase font-black text-slate-400 tracking-widest">Preguntas</p>
-               </div>
-               <div className="flex justify-center">
-                 <div className="h-12 w-px bg-slate-100"></div>
-               </div>
-               <div className="text-center">
-                 <p className="text-4xl font-black text-emerald-500">180</p>
-                 <p className="text-[10px] uppercase font-black text-slate-400 tracking-widest">Puntos</p>
-               </div>
-            </div>
-            <button 
-              onClick={() => setIsStarted(true)}
-              className="w-full py-6 bg-blue-600 text-white font-black uppercase tracking-widest rounded-[2rem] hover:bg-slate-900 transition-all transform hover:scale-[1.03] active:scale-95 shadow-[0_20px_40px_rgba(37,99,235,0.2)]"
-            >
-              Comenzar Certificación
-            </button>
-          </div>
-        </div>
-      </div>
-    );
-  }
+            if (!isStarted) {
+                return (
+                    <div className="min-h-screen flex items-center justify-center p-6 relative overflow-hidden bg-white fade-in">
+                        <div className="absolute top-0 right-0 w-1/3 h-full border-l-4 border-yellow-400 opacity-20"></div>
+                        <div className="max-w-2xl w-full text-center relative z-10 space-y-12">
+                            <div className="space-y-6">
+                                <h1 className="text-8xl md:text-9xl font-black text-yellow-500 uppercase tracking-tighter italic leading-none">
+                                    RECETARIO
+                                </h1>
+                                <div className="h-2 w-24 bg-blue-600 mx-auto"></div>
+                                <p className="text-slate-400 font-black tracking-[0.5em] uppercase text-[10px] md:text-xs">Examen de Especialización Sala</p>
+                            </div>
 
-  if (showResults) {
-    return (
-      <div className="min-h-screen bg-slate-50 py-16 px-4 md:px-8 font-sans">
-        <div className="max-w-4xl mx-auto space-y-12">
-          
-          {/* Executive Header Results */}
-          <div className="bg-white rounded-[3.5rem] p-12 shadow-2xl flex flex-col md:flex-row items-center justify-between gap-10 border-b-[12px] border-yellow-400">
-            <div className="space-y-4 text-center md:text-left">
-              <div className="flex items-center gap-3 justify-center md:justify-start">
-                  <div className="w-3 h-3 rounded-full bg-emerald-500"></div>
-                  <p className="text-xs font-black uppercase text-slate-400 tracking-widest">Performance Report</p>
-              </div>
-              <h2 className="text-6xl font-black text-slate-900 uppercase italic tracking-tighter leading-none">Resultados</h2>
-              <p className="text-slate-400 font-medium">Evaluación detallada de conocimientos técnicos de sala.</p>
-            </div>
-            
-            <div className="relative group scale-110">
-               <div className="w-48 h-48 bg-slate-900 rounded-full flex flex-col items-center justify-center text-white shadow-[0_25px_50px_rgba(0,0,0,0.3)] transition-transform duration-500 group-hover:rotate-6">
-                  <span className="text-[10px] uppercase font-black tracking-[0.2em] text-yellow-400 mb-1">Total Score</span>
-                  <span className="text-6xl font-black tabular-nums">{score}</span>
-                  <div className="h-px w-12 bg-white/20 my-2"></div>
-                  <span className="text-xs uppercase font-bold opacity-40">{maxScore} Puntos Máx.</span>
-               </div>
-               <div className="absolute -top-4 -right-4 w-14 h-14 bg-yellow-400 rounded-full flex items-center justify-center shadow-lg border-4 border-white">
-                  <Trophy className="w-7 h-7 text-white" />
-               </div>
-            </div>
-          </div>
+                            <div className="bg-white p-12 rounded-[3rem] shadow-[0_30px_60px_rgba(0,0,0,0.1)] border border-slate-100 space-y-10">
+                                <div className="grid grid-cols-3 gap-4 items-center">
+                                    <div className="text-center">
+                                        <p className="text-4xl font-black text-blue-600">20</p>
+                                        <p className="text-[10px] uppercase font-black text-slate-400 tracking-widest">Preguntas</p>
+                                    </div>
+                                    <div className="flex justify-center">
+                                        <div className="h-12 w-px bg-slate-200"></div>
+                                    </div>
+                                    <div className="text-center">
+                                        <p className="text-4xl font-black text-emerald-500">180</p>
+                                        <p className="text-[10px] uppercase font-black text-slate-400 tracking-widest">Puntos</p>
+                                    </div>
+                                </div>
+                                <button 
+                                    onClick={() => setIsStarted(true)}
+                                    className="w-full py-6 bg-blue-600 text-white font-black uppercase tracking-widest rounded-[2rem] hover:bg-slate-900 transition-all transform hover:scale-[1.03] active:scale-95 shadow-xl"
+                                >
+                                    Comenzar Certificación
+                                </button>
+                            </div>
 
-          {/* Detailed Summary List */}
-          <div className="space-y-6">
-            <h3 className="text-xs font-black uppercase tracking-[0.4em] text-slate-400 px-6">Análisis por Pregunta</h3>
-            <div className="grid grid-cols-1 gap-4">
-                {summaryList.map((item, idx) => (
-                <div key={idx} className="bg-white rounded-[2rem] p-8 border border-slate-100 shadow-sm flex flex-col md:flex-row md:items-center gap-8 group hover:shadow-xl hover:border-blue-100 transition-all duration-300">
-                    <div className={`w-14 h-14 rounded-2xl shrink-0 flex items-center justify-center text-xl font-black shadow-inner
-                    ${item.type === 'text' ? 'bg-slate-100 text-slate-400' : (item.isCorrect ? 'bg-emerald-50 text-emerald-500' : 'bg-red-50 text-red-500')}
-                    `}>
-                    {idx + 1}
+                            <div className="flex justify-center items-center -space-x-8 pt-10">
+                                <div className="w-32 h-32 bg-blue-600 rounded-full shadow-lg border-4 border-white"></div>
+                                <div className="w-32 h-32 bg-yellow-400 rounded-full shadow-lg opacity-90 border-4 border-white"></div>
+                            </div>
+                        </div>
                     </div>
-                    
-                    <div className="flex-grow space-y-2">
-                    <div className="flex items-center gap-2">
-                        <span className={`w-2 h-2 rounded-full ${item.blockTitle.includes('I') ? 'bg-blue-600' : 'bg-red-500'}`}></span>
-                        <p className="text-[10px] font-black uppercase text-slate-400 tracking-wider">{item.blockTitle}</p>
-                    </div>
-                    <p className="text-xl font-bold text-slate-800 leading-snug">{item.text}</p>
-                    </div>
+                );
+            }
 
-                    <div className="min-w-[240px] bg-slate-50/50 p-6 rounded-3xl border border-slate-100/50">
-                    {item.type === 'single' ? (
-                        <div className="space-y-3">
-                        <div>
-                            <span className="text-[9px] font-black uppercase text-slate-400 block mb-1">Tu Elección</span>
-                            <div className="flex items-center gap-2">
-                                {item.isCorrect ? <CheckCircle2 className="w-4 h-4 text-emerald-500" /> : <XCircle className="w-4 h-4 text-red-500" />}
-                                <p className={`font-black text-sm ${item.isCorrect ? 'text-emerald-600' : 'text-red-600'}`}>
-                                    {item.options[item.userAnswer] || "N/A"}
+            if (showResults) {
+                return (
+                    <div className="min-h-screen bg-slate-50 py-16 px-4 md:px-8 fade-in">
+                        <div className="max-w-4xl mx-auto space-y-12">
+                            <div className="bg-white rounded-[3.5rem] p-12 shadow-2xl flex flex-col md:flex-row items-center justify-between gap-10 border-b-[12px] border-yellow-400">
+                                <div className="space-y-4 text-center md:text-left">
+                                    <h2 className="text-6xl font-black text-slate-900 uppercase italic tracking-tighter leading-none">Resultados</h2>
+                                    <p className="text-slate-400 font-bold uppercase tracking-widest text-xs">Informe Ejecutivo de Desempeño</p>
+                                </div>
+                                <div className="w-48 h-48 bg-slate-900 rounded-full flex flex-col items-center justify-center text-white shadow-2xl">
+                                    <span className="text-[10px] uppercase font-black tracking-widest text-yellow-400 mb-1">Score</span>
+                                    <span className="text-6xl font-black">{resultsData.score}</span>
+                                    <span className="text-xs uppercase font-bold opacity-40">/ 180</span>
+                                </div>
+                            </div>
+
+                            <div className="space-y-4">
+                                {resultsData.summaryList.map((item, idx) => (
+                                    <div key={idx} className="bg-white rounded-3xl p-8 border border-slate-100 shadow-sm flex flex-col md:flex-row md:items-center gap-8 group hover:shadow-lg transition-all">
+                                        <div className={`w-14 h-14 rounded-2xl shrink-0 flex items-center justify-center text-xl font-black
+                                            ${item.type === 'text' ? 'bg-slate-100 text-slate-400' : (item.isCorrect ? 'bg-emerald-500 text-white' : 'bg-red-500 text-white')}
+                                        `}>
+                                            {idx + 1}
+                                        </div>
+                                        <div className="flex-grow space-y-1">
+                                            <p className="text-[10px] font-black uppercase text-blue-600 tracking-widest opacity-50">{item.blockTitle}</p>
+                                            <p className="text-xl font-bold text-slate-800 leading-tight">{item.text}</p>
+                                        </div>
+                                        <div className="min-w-[240px]">
+                                            {item.type === 'single' ? (
+                                                <div className="text-sm">
+                                                    <span className="text-[10px] uppercase font-black text-slate-400 block mb-1">Tu Respuesta:</span>
+                                                    <div className="flex items-center gap-2">
+                                                        <div className={item.isCorrect ? 'text-emerald-500' : 'text-red-500'}>
+                                                            {item.isCorrect ? <IconCheck /> : <IconX />}
+                                                        </div>
+                                                        <p className={`font-black ${item.isCorrect ? 'text-emerald-600' : 'text-red-600'}`}>
+                                                            {item.options[item.userAnswer] || "Sin respuesta"}
+                                                        </p>
+                                                    </div>
+                                                    {!item.isCorrect && (
+                                                        <div className="mt-2 pt-2 border-t border-slate-50">
+                                                            <span className="text-[10px] uppercase font-black text-slate-400 block">Respuesta Correcta:</span>
+                                                            <p className="text-slate-900 font-bold">{item.options[item.correct]}</p>
+                                                        </div>
+                                                    )}
+                                                </div>
+                                            ) : (
+                                                <div className="flex items-center gap-2 text-yellow-500 font-black uppercase italic text-xs">
+                                                    <IconCheck /> Escenario Enviado
+                                                </div>
+                                            )}
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+
+                            <div className="flex flex-col items-center gap-8 py-12 border-t border-slate-200">
+                                <button onClick={() => window.location.reload()} className="px-12 py-6 bg-slate-900 text-white font-black uppercase tracking-widest rounded-[2rem] hover:bg-blue-600 transition-all shadow-2xl flex items-center gap-3">
+                                    <IconTrophy /> Reiniciar Certificación
+                                </button>
+                                <div className="flex gap-4">
+                                    <div className="w-3 h-3 rounded-full bg-blue-600"></div>
+                                    <div className="w-3 h-3 rounded-full bg-yellow-400"></div>
+                                    <div className="w-3 h-3 rounded-full bg-emerald-500"></div>
+                                </div>
+                                <p className="text-[10px] font-black uppercase tracking-[0.6em] text-slate-300">Fenómeno Madrid · Salamanca · MMXXIV</p>
+                            </div>
+                        </div>
+                    </div>
+                );
+            }
+
+            return (
+                <div className="min-h-screen bg-slate-50 p-6 md:p-12 font-sans relative fade-in">
+                    <div className="max-w-5xl mx-auto space-y-10 relative z-10">
+                        <div className="flex justify-between items-end">
+                            <div className="space-y-2">
+                                <h2 className="text-4xl font-black text-slate-900 uppercase italic tracking-tighter">
+                                    {currentBlockData.title}
+                                </h2>
+                                <p className="text-[11px] font-black uppercase text-slate-400 tracking-[0.3em]">
+                                    Evaluación Continua · Pregunta {currentQuestionIdx + 1} de 10
                                 </p>
                             </div>
-                        </div>
-                        {!item.isCorrect && (
-                            <div className="pt-3 border-t border-slate-200/50">
-                            <span className="text-[9px] font-black uppercase text-slate-400 block mb-1">Correcta</span>
-                            <p className="text-slate-900 font-black text-sm">{item.options[item.correct]}</p>
+                            <div className="text-7xl font-black text-slate-200 tabular-nums">
+                                {String(globalIndex).padStart(2, '0')}
                             </div>
-                        )}
                         </div>
-                    ) : (
-                        <div className="flex items-center gap-3">
-                        <Zap className="w-5 h-5 text-yellow-500" />
-                        <span className="text-xs font-bold text-slate-500 italic uppercase">Respuesta enviada</span>
+
+                        <div className="h-2 w-full bg-slate-200 rounded-full overflow-hidden">
+                            <div className="h-full bg-blue-600 transition-all duration-700" style={{ width: `${(globalIndex / 20) * 100}%` }}></div>
                         </div>
-                    )}
+
+                        <div className="bg-white rounded-[4rem] p-12 md:p-20 shadow-2xl border border-slate-100 min-h-[580px] flex flex-col justify-between">
+                            <div className="space-y-12">
+                                <div className="space-y-4">
+                                    <div className="flex items-center gap-3">
+                                        <div className="w-4 h-4 rounded-full bg-yellow-400"></div>
+                                        <span className="text-[10px] font-black uppercase tracking-[0.4em] text-slate-400">Certificación Experta</span>
+                                    </div>
+                                    <h3 className="text-3xl md:text-5xl font-black text-slate-900 leading-[1.1] tracking-tight">
+                                        {currentQuestion.text}
+                                    </h3>
+                                </div>
+
+                                <div className="grid grid-cols-1 gap-5">
+                                    {currentQuestion.type === 'text' ? (
+                                        <textarea
+                                            className="w-full h-56 bg-slate-50 border-2 border-slate-100 rounded-[2.5rem] p-10 text-xl font-bold focus:border-blue-600 outline-none transition-all placeholder:text-slate-200 shadow-inner resize-none"
+                                            placeholder={currentQuestion.placeholder}
+                                            value={answers[currentQuestion.id] || ''}
+                                            onChange={(e) => handleAnswerChange(e.target.value)}
+                                        />
+                                    ) : (
+                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                                            {currentQuestion.options.map((option, idx) => (
+                                                <button
+                                                    key={idx}
+                                                    onClick={() => handleAnswerChange(idx)}
+                                                    className={`flex items-center gap-8 p-8 rounded-[2rem] border-2 text-left transition-all duration-300
+                                                        ${answers[currentQuestion.id] === idx ? 'bg-slate-900 text-white border-slate-900 shadow-2xl scale-[1.02]' : 'bg-white border-slate-100 text-slate-500 hover:bg-slate-50'}
+                                                    `}
+                                                >
+                                                    <span className="text-xs font-black opacity-30">{String.fromCharCode(65 + idx)}</span>
+                                                    <span className="text-xl font-bold">{option}</span>
+                                                </button>
+                                            ))}
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="flex justify-between items-center px-6">
+                            <button onClick={handlePrev} disabled={currentBlock === 0 && currentQuestionIdx === 0} className={`text-slate-400 flex items-center gap-2 font-black uppercase text-xs tracking-widest ${currentBlock === 0 && currentQuestionIdx === 0 ? 'opacity-0 cursor-default' : 'hover:text-slate-900'}`}>
+                                <IconArrowLeft /> Atrás
+                            </button>
+                            <button 
+                                onClick={handleNext} 
+                                disabled={currentQuestion.type !== 'text' && answers[currentQuestion.id] === undefined} 
+                                className={`px-14 py-6 rounded-[2rem] font-black uppercase tracking-[0.2em] transition-all flex items-center gap-3 ${answers[currentQuestion.id] !== undefined || currentQuestion.type === 'text' ? 'bg-blue-600 text-white shadow-xl hover:bg-slate-900 scale-[1.05]' : 'bg-slate-200 text-slate-400 cursor-not-allowed'}`}
+                            >
+                                {currentBlock === 1 && currentQuestionIdx === 9 ? 'Finalizar' : 'Siguiente'}
+                                <IconArrowRight />
+                            </button>
+                        </div>
                     </div>
                 </div>
-                ))}
-            </div>
-          </div>
+            );
+        };
 
-          <div className="flex flex-col items-center gap-8 py-12">
-            <button 
-              onClick={() => window.location.reload()}
-              className="flex items-center gap-4 px-12 py-6 bg-slate-900 text-white font-black uppercase tracking-[0.2em] rounded-[2rem] hover:bg-blue-600 transition-all shadow-2xl hover:scale-105 active:scale-95"
-            >
-              <RotateCcw className="w-6 h-6" /> Reiniciar Certificación
-            </button>
-            <div className="flex items-center gap-4">
-                <div className="w-2 h-2 rounded-full bg-blue-600"></div>
-                <div className="w-2 h-2 rounded-full bg-yellow-400"></div>
-                <div className="w-2 h-2 rounded-full bg-emerald-500"></div>
-            </div>
-            <p className="text-[10px] font-black uppercase tracking-[0.6em] text-slate-300">Fenómeno Madrid · Salamanca · MMXXIV</p>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  return (
-    <div className="min-h-screen bg-slate-50 p-6 md:p-12 font-sans relative overflow-hidden">
-      {/* Subtle Background Elements */}
-      <div className="absolute top-1/4 right-0 w-64 h-64 bg-yellow-400/5 rounded-full blur-3xl"></div>
-      <div className="absolute bottom-1/4 left-0 w-80 h-80 bg-blue-600/5 rounded-full blur-3xl"></div>
-
-      <div className="max-w-5xl mx-auto space-y-10 relative z-10">
-        
-        {/* Progress Header */}
-        <div className="flex flex-col md:flex-row justify-between items-end md:items-center gap-6">
-          <div className="space-y-2">
-            <div className="flex items-center gap-4">
-                <div className={`w-4 h-4 rounded-full ${currentBlock === 0 ? 'bg-blue-600 shadow-[0_0_10px_rgba(37,99,235,0.4)]' : 'bg-red-500 shadow-[0_0_10px_rgba(239,68,68,0.4)]'}`}></div>
-                <h2 className="text-4xl font-black text-slate-900 uppercase italic tracking-tighter">
-                {BLOCKS[currentBlock].title}
-                </h2>
-            </div>
-            <p className="text-[11px] font-black uppercase text-slate-400 tracking-[0.3em] ml-8">
-                Evaluación Continua · Pregunta {currentQuestionIdx + 1} de 10
-            </p>
-          </div>
-          <div className="text-right flex items-baseline gap-2">
-             <span className="text-7xl font-black text-slate-200 tabular-nums leading-none">
-              {String(globalIndex).padStart(2, '0')}
-            </span>
-            <span className="text-xs font-black text-slate-300 uppercase">/ 20</span>
-          </div>
-        </div>
-
-        {/* Global Progress Bar */}
-        <div className="h-2 w-full bg-slate-200 rounded-full overflow-hidden shadow-inner">
-          <div 
-            className="h-full bg-blue-600 transition-all duration-700 ease-out shadow-[0_0_10px_rgba(37,99,235,0.3)]" 
-            style={{ width: `${(globalIndex / 20) * 100}%` }}
-          ></div>
-        </div>
-
-        {/* Main Content Card */}
-        <div className="bg-white rounded-[4rem] p-12 md:p-20 shadow-[0_40px_80px_rgba(0,0,0,0.04)] border border-slate-100 relative overflow-hidden min-h-[580px] flex flex-col justify-between group">
-          
-          <div className="space-y-14">
-            <div className="space-y-8">
-              <div className="flex items-center gap-3">
-                <div className="flex -space-x-2">
-                    <div className="w-4 h-4 rounded-full bg-yellow-400 border-2 border-white"></div>
-                    <div className="w-4 h-4 rounded-full bg-blue-600 border-2 border-white"></div>
-                </div>
-                <span className="text-[10px] font-black uppercase tracking-[0.4em] text-slate-400">Certificación Nivel Experto</span>
-              </div>
-              <h3 className="text-4xl md:text-5xl font-black text-slate-900 leading-[1.1] tracking-tight max-w-3xl">
-                {currentQuestion.text}
-              </h3>
-            </div>
-
-            <div className="grid grid-cols-1 gap-5">
-              {currentQuestion.type === 'text' ? (
-                <div className="space-y-6">
-                  <div className="flex items-center gap-4 p-6 bg-blue-50/50 rounded-3xl border border-blue-100/50">
-                    <Info className="w-6 h-6 text-blue-600" />
-                    <p className="text-sm font-bold text-blue-900/60 leading-relaxed italic">
-                        Esta respuesta será validada por el equipo de formación para verificar tu capacidad de comunicación y criterio de venta.
-                    </p>
-                  </div>
-                  <textarea
-                    className="w-full h-56 bg-slate-50 border-2 border-slate-100 rounded-[2.5rem] p-10 text-xl font-bold text-slate-800 focus:border-blue-600 focus:bg-white focus:shadow-2xl outline-none transition-all placeholder:text-slate-200 shadow-inner resize-none"
-                    placeholder={currentQuestion.placeholder}
-                    value={answers[currentQuestion.id] || ''}
-                    onChange={(e) => handleAnswerChange(e.target.value)}
-                  />
-                </div>
-              ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                  {currentQuestion.options.map((option, idx) => (
-                    <button
-                      key={idx}
-                      onClick={() => handleAnswerChange(idx)}
-                      className={`
-                        flex items-center gap-8 p-8 rounded-[2rem] border-2 text-left transition-all duration-400 group/btn
-                        ${answers[currentQuestion.id] === idx 
-                          ? 'bg-slate-900 text-white border-slate-900 shadow-2xl -translate-y-2' 
-                          : 'bg-white border-slate-100 text-slate-500 hover:border-blue-200 hover:bg-slate-50'
-                        }
-                      `}
-                    >
-                      <div className={`w-12 h-12 rounded-2xl flex items-center justify-center font-black transition-all duration-300
-                        ${answers[currentQuestion.id] === idx ? 'bg-blue-600' : 'bg-slate-50 group-hover/btn:bg-blue-50'}
-                      `}>
-                        <span className="text-xs uppercase tracking-tighter">{String.fromCharCode(65 + idx)}</span>
-                      </div>
-                      <span className="text-xl font-bold leading-tight">{option}</span>
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-
-        {/* Dynamic Navigation Footer */}
-        <div className="flex justify-between items-center px-6">
-          <button
-            onClick={handlePrev}
-            disabled={currentBlock === 0 && currentQuestionIdx === 0}
-            className={`flex items-center gap-3 px-10 py-5 font-black uppercase text-[10px] tracking-[0.3em] transition-all
-              ${currentBlock === 0 && currentQuestionIdx === 0 ? 'opacity-0' : 'text-slate-400 hover:text-slate-900'}
-            `}
-          >
-            <ArrowLeft className="w-4 h-4" /> Atrás
-          </button>
-
-          <div className="flex gap-2">
-              <div className="w-3 h-3 rounded-full bg-blue-600 shadow-lg"></div>
-              <div className="w-3 h-3 rounded-full bg-yellow-400 shadow-lg opacity-40"></div>
-          </div>
-
-          <button
-            onClick={handleNext}
-            disabled={currentQuestion.type !== 'text' && answers[currentQuestion.id] === undefined}
-            className={`
-              flex items-center gap-5 px-14 py-6 rounded-[2rem] font-black uppercase tracking-[0.25em] transition-all
-              ${answers[currentQuestion.id] !== undefined || currentQuestion.type === 'text'
-                ? 'bg-blue-600 text-white shadow-[0_20px_40px_rgba(37,99,235,0.3)] hover:bg-slate-900 hover:scale-105 active:scale-95' 
-                : 'bg-slate-200 text-slate-400 cursor-not-allowed'
-              }
-            `}
-          >
-            {currentBlock === 1 && currentQuestionIdx === 9 ? 'Finalizar' : 'Siguiente'}
-            <ArrowRight className="w-5 h-5" />
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-};
-
-export default App;
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
